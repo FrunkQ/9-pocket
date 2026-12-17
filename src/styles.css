@@ -1512,3 +1512,29 @@ textarea {
 .working {
   margin: 0 16px;
 }
+
+/* Duplicates and a friend's binder */
+.pocket {
+  position: relative;
+}
+.pocket-dupes {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 2px;
+}
+.pocket-both .face {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.pocket-want {
+  color: #fff;
+  font-weight: 600;
+}

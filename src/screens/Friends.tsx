@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { BackButton, Screen } from '../components/Chrome';
 import { CardFace } from '../components/CardFace';
-import { cardKey, useProductsReady } from '../data/catalog';
+import { cardKey, getProduct, productTitle, useProductsReady } from '../data/catalog';
 import { photoCount, photoFor, usePhotoVersion } from '../lib/photos';
 import { go, href, type Route } from '../lib/router';
-import { buildShareFile, compare, decodeShare, encodeShare, friendPhotoKey, parseShareFile, removeFriend, saveFriend, shareUrl, tokenFromLink, useFriends, type TradeCard } from '../lib/share';
+import {
+  buildShareFile,
+  compare,
+  type Friend,
+  type SharedCopy,
+  decodeShare,
+  encodeShare,
+  friendPhotoKey,
+  parseShareFile,
+  removeFriend,
+  saveFriend,
+  shareUrl,
+  tokenFromLink,
+  useFriends,
+  type TradeCard,
+} from '../lib/share';
 import { isOwnPhoto, saveFile, updateSettings, useCollection } from '../lib/store';
+import type { Product } from '../types';
 import { Loading, NotFound } from './NotFound';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -281,10 +297,66 @@ export function CompareFriend({ route }: { route: Route }) {
         </div>
       </div>
 
-      <p className="mono-note legend">Only the numbered base sets are compared, and only sets each person has started. This is their collection as of {when(friend.received)}; ask for a fresh link to update it.</p>
+      <p className="mono-note legend">
+        Only the numbered base sets are compared, and only sets each person has started. This is their collection as of {when(friend.received)}; ask for a fresh link to update it.
+      </p>
+
+      <TheirSets friend={friend} />
 
       <TradeList title={`${friend.name.toUpperCase()} HAS, YOU NEED`} note="spares first" cards={result.theyHave} friendId={friend.id} empty="Nothing they hold is missing from your binders." />
       <TradeList title={`YOU HAVE, ${friend.name.toUpperCase()} NEEDS`} note="spares first" cards={result.youHave} empty="Nothing you hold is missing from theirs." />
     </Screen>
+  );
+}
+
+/** Their copies, grouped by set, in the order the sets are named. */
+function setsOf(friend: Friend): { id: string; product: Product | undefined; copies: SharedCopy[] }[] {
+  const groups = new Map<string, SharedCopy[]>();
+  for (const c of friend.copies) {
+    const list = groups.get(c.product);
+    if (list) list.push(c);
+    else groups.set(c.product, [c]);
+  }
+  const out = [...groups].map(([id, copies]) => ({ id, product: getProduct(id), copies }));
+  out.sort((a, b) => (a.product ? 0 : 1) - (b.product ? 0 : 1) || (a.product ? productTitle(a.product) : a.id).localeCompare(b.product ? productTitle(b.product) : b.id));
+  return out;
+}
+
+/** Every set in the friend's collection, each opening their cards in it. */
+function TheirSets({ friend }: { friend: Friend }) {
+  const sets = setsOf(friend);
+  const unknown = sets.filter((s) => !s.product).reduce((sum, s) => sum + s.copies.length, 0);
+  return (
+    <section className="trade" aria-label={`${friend.name}'s collection`}>
+      <div className="versions-head">
+        <h2 className="eyebrow">
+          {friend.name.toUpperCase()}'S CARDS · {friend.copies.length}
+        </h2>
+        <span className="mono-note">tap a set to see them</span>
+      </div>
+      {friend.copies.length === 0 ? <p className="panel-text trade-empty">They sent an empty collection.</p> : null}
+      <ul className="rows">
+        {sets
+          .filter((s) => s.product)
+          .map(({ id, product, copies }) => (
+            <li key={id} className="row">
+              <a className="row-main" href={href(['set', id], { who: friend.id })}>
+                <span className="row-name">
+                  {product!.name} <small>{[product!.season, product!.brand].filter(Boolean).join(' ')}</small>
+                </span>
+                <span className="tag tag-on">
+                  {copies.length} {copies.length === 1 ? 'card' : 'cards'}
+                </span>
+              </a>
+            </li>
+          ))}
+      </ul>
+      {unknown > 0 ? (
+        <p className="mono-note">
+          {unknown} {unknown === 1 ? 'card is' : 'cards are'} from sets this device cannot load (a set loaded from a checklist file on their device, or one that could not be downloaded). Load the same
+          checklist file here to see them.
+        </p>
+      ) : null}
+    </section>
   );
 }

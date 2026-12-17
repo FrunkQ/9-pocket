@@ -43,7 +43,7 @@ Each of these kinds of card is a tab that stays hidden until a set of that kind 
 - **Values**: market prices where the source has them, otherwise a guess marked with `~`. The guesses come from a short list of rules (the Guesstimator, in the menu): a starting value for the kind of card, a price for its print run or pack odds, and a multiplier for well-known players that depends on the kind of card. Every rule is a number you can change, and each card page shows the working for its value. See `src/lib/estimate.ts` for how the built-in numbers were set.
 - **Display currency**: values are worked out in US dollars and can be shown in Canadian dollars, pounds, euros or Australian dollars, using the European Central Bank's daily rates (via the Frankfurter API).
 - **eBay links** on every card: items for sale now, and recent sold prices.
-- **Compare with a friend**: send your collection as a link or a file (photos optional), open theirs, and see which cards each of you could give the other.
+- **Compare with a friend**: send your collection as a link or a file (photos optional), open theirs, and see which cards each of you could give the other. Their screen lists every set they sent; tap one to open it in the usual binder, where a Mine / their name switch at the top flips between the two collections. In their binder, cards you hold too are outlined, a red ×2 marks their spares, and the rest say "you need". Your own binder marks your spares the same way.
 - **Backup**: download the collection as a file, with or without the photos, and restore it later or on another device. Sets loaded from checklist files are in the backup too.
 
 ### Install and offline
